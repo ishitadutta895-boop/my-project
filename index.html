@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#641f32">
+<meta name="description" content="Private offline-first personal finance tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Money</title>
+<style>
+:root{--wine:#641f32;--wine2:#7b3046;--cream:#f2e8dc;--gold:#c9a77b;--ink:#30221f;--muted:#806f68;--paper:#fbf8f4;--line:#eadfd4;--green:#287b5b;--red:#a33b42;--shadow:0 8px 28px rgba(48,34,31,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:88px}
+header{background:var(--wine);color:var(--cream);padding:22px 18px 25px;border-radius:0 0 26px 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:.2px}.tag{font-size:10px;letter-spacing:1.8px;color:#e1cbb4;margin-top:3px}.iconbtn{border:1px solid #ffffff38;background:#ffffff12;color:white;border-radius:12px;padding:10px 12px;font-size:17px}
+.hero{margin-top:24px}.eyebrow{font-size:11px;letter-spacing:1.5px;color:#e2cbb7;text-transform:uppercase}.goalnum{font-family:Georgia,serif;font-size:34px;margin:5px 0}.goalmeta{display:flex;justify-content:space-between;font-size:12px;color:#e8d8ca}.track{height:7px;background:#ffffff30;border-radius:99px;overflow:hidden;margin-top:12px}.track span{display:block;height:100%;background:var(--gold);border-radius:99px}
+main{max-width:760px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow)}.cardlabel{font-size:11px;color:var(--muted);letter-spacing:.4px}.amount{font-size:21px;font-weight:750;margin-top:7px;font-variant-numeric:tabular-nums}.sub{font-size:11px;color:var(--muted);margin-top:4px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 11px}.sectionhead h2{font:20px Georgia,serif;margin:0}.textbtn{border:0;background:none;color:var(--wine);font-weight:700;padding:6px}.allowance{background:#f3e9df;border:1px solid #e4d2c0;border-radius:17px;padding:15px}.allowance .amount{font:26px Georgia,serif;color:var(--wine)}.rowline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eadfd4;font-size:13px}.rowline:last-child{border:0}.muted{color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}nav button{border:0;background:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 12px}nav button b{font-size:19px;font-weight:500}nav button.active{color:var(--wine);font-weight:800}
+.fab{position:fixed;right:20px;bottom:83px;border:0;background:var(--wine);color:white;border-radius:50px;padding:15px 20px;font-weight:750;box-shadow:0 8px 24px #641f3240;z-index:4}
+.page{display:none}.page.active{display:block}
+.tx{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.txmain{min-width:0}.txname{font-weight:700;font-size:14px}.txmeta{font-size:11px;color:var(--muted);margin-top:4px}.txamt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.txactions{display:flex;gap:5px;margin-top:5px}.tiny{font-size:10px;border:0;background:#f4eee8;color:var(--wine);border-radius:7px;padding:4px 7px}
+form{display:grid;gap:12px}label{font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:5px}input,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px;color:var(--ink);font:inherit;font-size:14px}input:focus,select:focus{outline:2px solid #c9a77b88;border-color:var(--gold)}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary{border:0;background:var(--wine);color:white;border-radius:12px;padding:14px;font-weight:800;font-size:14px}.secondary{border:1px solid var(--line);background:#fff;color:var(--wine);border-radius:11px;padding:11px;font-weight:700}.danger{color:var(--red)}.hint{font-size:11px;color:var(--muted);line-height:1.5}.pill{display:inline-block;border-radius:50px;padding:4px 8px;font-size:10px;background:#f3e9df;color:var(--wine);font-weight:700}
+.modal{position:fixed;inset:0;background:#1c1111a8;display:none;align-items:flex-end;z-index:10}.modal.show{display:flex}.sheet{background:var(--paper);border-radius:22px 22px 0 0;padding:20px 17px calc(22px + env(safe-area-inset-bottom));width:100%;max-height:92vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.sheethead h2{font:22px Georgia,serif;margin:0}.close{border:0;background:#eee3da;border-radius:50%;width:34px;height:34px;font-size:18px}
+.empty{text-align:center;color:var(--muted);padding:25px 8px;font-size:13px}.statline{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.bar{height:7px;background:#eee4db;border-radius:20px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--wine)}
+@media(min-width:600px){main{padding:22px}.fab{right:max(24px,calc((100vw - 760px)/2 + 20px))}.modal{align-items:center;justify-content:center}.sheet{max-width:520px;border-radius:22px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">My Money</div><div class="tag">YOUR MONEY. YOUR GOALS. YOUR CONTROL.</div></div><button class="iconbtn" onclick="showPage('settings')" aria-label="Settings">⚙</button></div>
+ <div class="hero"><div class="eyebrow">Investment goal · 31 March 2027</div><div class="goalnum" id="goalHeader">₹1,00,000</div><div class="goalmeta"><span id="bankHeader">Bank ₹60,718.17</span><span id="progressHeader">60.7%</span></div><div class="track"><span id="goalBar" style="width:60.7%"></span></div></div>
+</header>
+<main>
+<section class="page active" id="homePage">
+ <div class="grid" style="margin-top:3px">
+  <div class="card"><div class="cardlabel">BANK BALANCE</div><div class="amount" id="bankCard">₹60,718.17</div><div class="sub">Investment fund</div></div>
+  <div class="card"><div class="cardlabel">CASH IN HAND</div><div class="amount" id="cashCard">₹500.00</div><div class="sub">Pocket-money wallet</div></div>
+  <div class="card"><div class="cardlabel">DECEMBER SPENDING</div><div class="amount" id="monthSpend">₹6,396.00</div><div class="sub">All payment methods</div></div>
+  <div class="card"><div class="cardlabel">TOTAL AVAILABLE</div><div class="amount" id="totalCard">₹61,218.17</div><div class="sub">Bank + cash</div></div>
+ </div>
+ <div class="sectionhead"><h2>Investment plan</h2><span class="pill">31 MAR 2027</span></div>
+ <div class="allowance">
+  <div class="cardlabel">BANK SPENDING ALLOWANCE · JAN–MAR</div><div class="amount" id="allowance">₹8,718.17</div>
+  <div class="hint" style="margin:5px 0 10px">Maximum projected bank spending while preserving the ₹1 lakh target, assuming three ₹16,000 salaries and no other bank credits.</div>
+  <div class="rowline"><span class="muted">Suggested monthly average</span><b id="monthlyCap">₹2,906.06</b></div>
+  <div class="rowline"><span class="muted">Amount used from allowance</span><b id="allowanceUsed">₹0.00</b></div>
+  <div class="rowline"><span class="muted">Investment shortfall today</span><b id="shortfall">₹39,281.83</b></div>
+ </div>
+ <div class="sectionhead"><h2>Recent transactions</h2><button class="textbtn" onclick="showPage('history')">See all →</button></div>
+ <div class="card" id="recentList"></div>
+</section>
+<section class="page" id="historyPage">
+ <div class="sectionhead"><h2>Transaction history</h2><span class="pill" id="txCount">6 entries</span></div>
+ <div class="card"><div class="fieldgrid"><div><label>Month</label><input id="filterMonth" type="month" onchange="renderHistory()"></div><div><label>Wallet</label><select id="filterWallet" onchange="renderHistory()"><option value="all">All wallets</option><option value="bank">Bank / UPI</option><option value="cash">Cash</option></select></div></div><div id="historyList" style="margin-top:8px"></div></div>
+</section>
+<section class="page" id="reportsPage">
+ <div class="sectionhead"><h2>Monthly report</h2><input id="reportMonth" type="month" style="width:145px" onchange="renderReports()"></div>
+ <div class="grid"><div class="card"><div class="cardlabel">INCOME</div><div class="amount" id="reportIncome">₹0.00</div></div><div class="card"><div class="cardlabel">EXPENSES</div><div class="amount" id="reportExpense">₹6,396.00</div></div></div>
+ <div class="sectionhead"><h2>Spending by category</h2></div><div class="card" id="categoryReport"></div>
+ <div class="sectionhead"><h2>Salary outlook</h2></div><div class="card" id="salaryReport"></div>
+</section>
+<section class="page" id="settingsPage">
+ <div class="sectionhead"><h2>Settings & backups</h2></div>
+ <div class="card">
+  <form id="settingsForm">
+   <div><label>Investment target (₹)</label><input type="number" id="setTarget" min="0" step=".01"></div>
+   <div class="fieldgrid"><div><label>Monthly salary (₹)</label><input type="number" id="setSalary" min="0" step=".01"></div><div><label>Monthly pocket money (₹)</label><input type="number" id="setPocket" min="0" step=".01"></div></div>
+   <div class="fieldgrid"><div><label>Target date</label><input type="date" id="setTargetDate"></div><div><label>Next salary date</label><input type="date" id="setNextSalary"></div></div>
+   <button class="primary" type="submit">Save settings</button>
+  </form>
+ </div>
+ <div class="sectionhead"><h2>Data management</h2></div>
+ <div class="card" style="display:grid;gap:10px">
+  <button class="secondary" onclick="exportBackup()">Download full backup (JSON)</button>
+  <button class="secondary" onclick="exportCSV()">Export transactions (CSV)</button>
+  <label class="secondary" style="text-align:center;cursor:pointer">Restore from backup<input type="file" accept="application/json" onchange="importBackup(event)" style="display:none"></label>
+  <div class="hint">Your records stay in this browser on this device. Export a backup regularly. Clearing browser data or uninstalling the app may erase records unless you have a backup.</div>
+  <div class="hint">No bank connection, no cloud sync, no analytics and no advertising. Salary and expenses are entered manually.</div>
+ </div>
+ <div class="sectionhead"><h2>About your ledger</h2></div>
+ <div class="card hint">Seeded with your reported opening balances and transactions through 23 December 2026. The ₹600 cash increase on 12 December is preserved as an opening cash adjustment because its source was not specified. Pocket money previously marked pending is not automatically added as income.</div>
+</section>
+</main>
+<button class="fab" id="addFab" onclick="openModal()">＋ Add entry</button>
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Home</button>
+ <button data-page="history" onclick="showPage('history')"><b>↕</b>History</button>
+ <button data-page="reports" onclick="showPage('reports')"><b>▥</b>Reports</button>
+ <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Settings</button>
+</nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="sheet">
+  <div class="sheethead"><h2 id="formTitle">Add transaction</h2><button class="close" onclick="closeModal()">×</button></div>
+  <form id="txForm">
+   <input type="hidden" id="editId">
+   <div class="fieldgrid"><div><label>Entry type</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></div><div><label>Date</label><input id="date" type="date" required></div></div>
+   <div><label>Description</label><input id="description" placeholder="e.g. Conveyance, salary, lunch" required maxlength="70"></div>
+   <div class="fieldgrid"><div><label>Amount (₹)</label><input id="amount" type="number" min=".01" step=".01" placeholder="0.00" required></div><div><label>Wallet / payment</label><select id="wallet"><option value="bank">Bank / UPI</option><option value="cash">Cash</option></select></div></div>
+   <div><label>Category</label><select id="category"><option>Conveyance</option><option>Clothing</option><option>Personal care</option><option>Food & beverages</option><option>Household</option><option>Education</option><option>Shopping</option><option>Health</option><option>Entertainment</option><option>Salary</option><option>Pocket money</option><option>Other income</option><option>Miscellaneous</option></select></div>
+   <div class="hint" id="typeHint">Expenses reduce the selected wallet. Cash is tracked separately from your bank investment fund.</div>
+   <button class="primary" type="submit">Save entry</button>
+  </form>
+ </div>
+</div>
+<script>
+const KEY='my-money-local-v1';
+const initial={
+ settings:{target:100000,salary:16000,pocket:500,targetDate:'2027-03-31',nextSalary:'2027-01-07'},
+ opening:{bank:66914.17,cash:100},
+ tx:[
+  {id:'seed1',date:'2026-12-07',type:'expense',description:'Clothes',amount:4800,wallet:'bank',category:'Clothing'},
+  {id:'seed2',date:'2026-12-07',type:'expense',description:'Butter paper',amount:130,wallet:'bank',category:'Household'},
+  {id:'seed3',date:'2026-12-12',type:'adjustment',description:'Cash balance adjustment (source unspecified)',amount:600,wallet:'cash',category:'Balance adjustment'},
+  {id:'seed4',date:'2026-12-12',type:'expense',description:'Waxing',amount:250,wallet:'bank',category:'Personal care'},
+  {id:'seed5',date:'2026-12-13',type:'expense',description:'Juice',amount:20,wallet:'cash',category:'Food & beverages'},
+  {id:'seed6',date:'2026-12-13',type:'expense',description:'WishCare + Kajal',amount:1016,wallet:'bank',category:'Personal care'},
+  {id:'seed7',date:'2026-12-23',type:'expense',description:'Miscellaneous',amount:180,wallet:'cash',category:'Miscellaneous'}
+ ]};
+let db;
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(initial)}catch(e){db=structuredClone(initial)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sorted=()=>[...db.tx].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+function balances(){
+ let bank=db.opening.bank,cash=db.opening.cash;
+ db.tx.forEach(t=>{let a=Number(t.amount)||0;if(t.type==='expense'){if(t.wallet==='bank')bank-=a;else cash-=a}else if(t.type==='income'){if(t.wallet==='bank')bank+=a;else cash+=a}else if(t.type==='transfer'){if(t.from==='bank'){bank-=a;cash+=a}else{cash-=a;bank+=a}}else if(t.type==='adjustment'){if(t.wallet==='cash')cash+=a;else bank+=a}});
+ return {bank,cash};
+}
+function monthTx(m){return db.tx.filter(t=>t.date.slice(0,7)===m)}
+function futureSalaries(){
+ let d=new Date(db.settings.nextSalary+'T12:00:00'), end=new Date(db.settings.targetDate+'T12:00:00'), dates=[];
+ for(let i=0;i<48&&d<=end;i++){dates.push(new Date(d));d.setMonth(d.getMonth()+1)}
+ return dates;
+}
+function allowance(){
+ const b=balances().bank, dates=futureSalaries(), future=dates.reduce((s)=>s+Number(db.settings.salary),0);
+ return {shortfall:Math.max(0,Number(db.settings.target)-b),allowance:b+future-Number(db.settings.target),future,dates};
+}
+function fmtDate(d){return new Date(d+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+function render(){
+ const b=balances(), a=allowance(), pct=Math.max(0,Math.min(100,b.bank/Number(db.settings.target)*100)), now='2026-12';
+ document.getElementById('goalHeader').textContent=money(db.settings.target);
+ document.getElementById('bankHeader').textContent='Bank '+money(b.bank);
+ document.getElementById('progressHeader').textContent=pct.toFixed(1)+'%';
+ document.getElementById('goalBar').style.width=pct+'%';
+ document.getElementById('bankCard').textContent=money(b.bank);
+ document.getElementById('cashCard').textContent=money(b.cash);
+ document.getElementById('totalCard').textContent=money(b.bank+b.cash);
+ let mt=monthTx(now), spend=mt.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+ document.getElementById('monthSpend').textContent=money(spend);
+ document.getElementById('allowance').textContent=money(a.allowance);
+ document.getElementById('monthlyCap').textContent=money(a.dates.length?a.allowance/a.dates.length:0);
+ const used=db.tx.filter(t=>t.type==='expense'&&t.wallet==='bank'&&t.date>=db.settings.nextSalary&&t.date<=db.settings.targetDate).reduce((s,t)=>s+t.amount,0);
+ document.getElementById('allowanceUsed').textContent=money(used);
+ document.getElementById('shortfall').textContent=money(a.shortfall);
+ renderList('recentList',sorted().slice(0,4),false);
+ renderHistory();renderReports();
+ document.getElementById('setTarget').value=db.settings.target;
+ document.getElementById('setSalary').value=db.settings.salary;
+ document.getElementById('setPocket').value=db.settings.pocket;
+ document.getElementById('setTargetDate').value=db.settings.targetDate;
+ document.getElementById('setNextSalary').value=db.settings.nextSalary;
+}
+function renderList(id,items,actions){
+ const el=document.getElementById(id);
+ if(!items.length){el.innerHTML='<div class="empty">No transactions yet.</div>';return}
+ el.innerHTML=items.map(t=>`<div class="tx"><div class="txmain"><div class="txname">${esc(t.description)}</div><div class="txmeta">${fmtDate(t.date)} · ${esc(t.category)} · ${t.wallet==='cash'?'Cash':'Bank / UPI'}</div>${actions?`<div class="txactions"><button class="tiny" onclick="editTx('${t.id}')">Edit</button><button class="tiny danger" onclick="deleteTx('${t.id}')">Delete</button></div>`:''}</div><div class="txamt ${t.type==='income'?'green':t.type==='expense'?'red':''}">${t.type==='income'?'+':t.type==='expense'?'-':t.type==='adjustment'?'±':''}${money(t.amount)}</div></div>`).join('');
+}
+function renderHistory(){
+ if(!db)return;
+ const month=document.getElementById('filterMonth').value, wallet=document.getElementById('filterWallet').value;
+ let list=sorted().filter(t=>(!month||t.date.startsWith(month))&&(wallet==='all'||t.wallet===wallet));
+ document.getElementById('txCount').textContent=list.length+' entries';
+ renderList('historyList',list,true);
+}
+function renderReports(){
+ if(!db)return;
+ let m=document.getElementById('reportMonth').value||'2026-12', tx=monthTx(m);
+ let inc=tx.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0), exp=tx.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+ document.getElementById('reportIncome').textContent=money(inc);document.getElementById('reportExpense').textContent=money(exp);
+ let cats={};tx.filter(t=>t.type==='expense').forEach(t=>cats[t.category]=(cats[t.category]||0)+t.amount);
+ let pairs=Object.entries(cats).sort((a,b)=>b[1]-a[1]), el=document.getElementById('categoryReport');
+ el.innerHTML=pairs.length?pairs.map(([c,v])=>`<div class="statline"><span>${esc(c)}</span><b>${money(v)}</b></div><div class="bar"><i style="width:${exp?v/exp*100:0}%"></i></div>`).join(''):'<div class="empty">No expenses for this month.</div>';
+ let a=allowance(), dates=a.dates;
+ document.getElementById('salaryReport').innerHTML=`<div class="statline"><span>Monthly salary</span><b>${money(db.settings.salary)}</b></div><div class="statline"><span>Future salary payments before target date</span><b>${dates.length}</b></div><div class="statline"><span>Expected future salary total</span><b>${money(a.future)}</b></div><div class="statline"><span>Current bank shortfall</span><b>${money(a.shortfall)}</b></div><div class="statline"><span>Maximum future bank spending</span><b>${money(a.allowance)}</b></div>`;
+}
+function showPage(p){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(p+'Page').classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+ document.getElementById('addFab').style.display=p==='settings'?'none':'block';
+}
+function openModal(t){
+ document.getElementById('modal').classList.add('show');
+ document.getElementById('txForm').reset();
+ document.getElementById('editId').value=t?.id||'';
+ document.getElementById('formTitle').textContent=t?'Edit entry':'Add transaction';
+ document.getElementById('date').value=t?.date||new Date().toISOString().slice(0,10);
+ document.getElementById('type').value=t?.type==='income'?'income':'expense';
+ document.getElementById('description').value=t?.description||'';
+ document.getElementById('amount').value=t?.amount||'';
+ document.getElementById('wallet').value=t?.wallet||'bank';
+ if(t)document.getElementById('category').value=t.category;
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function editTx(id){let t=db.tx.find(x=>x.id===id);if(t)openModal(t)}
+function deleteTx(id){if(confirm('Delete this transaction?')){db.tx=db.tx.filter(x=>x.id!==id);save()}}
+document.getElementById('txForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const id=document.getElementById('editId').value, old=db.tx.find(t=>t.id===id);
+ let t={id:id||('tx'+Date.now()),date:document.getElementById('date').value,type:document.getElementById('type').value,description:document.getElementById('description').value.trim(),amount:Number(document.getElementById('amount').value),wallet:document.getElementById('wallet').value,category:document.getElementById('category').value};
+ if(!t.description||!t.amount||t.amount<=0)return alert('Enter a description and a positive amount.');
+ if(old)db.tx=db.tx.map(x=>x.id===id?t:x);else db.tx.push(t);
+ save();closeModal();showPage('home');
+});
+document.getElementById('settingsForm').addEventListener('submit',e=>{
+ e.preventDefault();db.settings={target:Number(document.getElementById('setTarget').value),salary:Number(document.getElementById('setSalary').value),pocket:Number(document.getElementById('setPocket').value),targetDate:document.getElementById('setTargetDate').value,nextSalary:document.getElementById('setNextSalary').value};save();alert('Settings saved.');
+});
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportBackup(){download('my-money-backup.json',JSON.stringify(db,null,2),'application/json')}
+function exportCSV(){
+ let rows=[['Date','Type','Description','Amount','Wallet','Category'],...sorted().map(t=>[t.date,t.type,t.description,t.amount,t.wallet,t.category])];
+ let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+ download('my-money-transactions.csv',csv,'text/csv');
+}
+function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.settings||!x.opening||!Array.isArray(x.tx))throw 0;if(confirm('Replace the current records with this backup?')){db=x;save();alert('Backup restored.')}}catch(err){alert('This backup file is not valid.')}};r.readAsText(f);e.target.value=''}
+document.getElementById('filterMonth').value='';document.getElementById('reportMonth').value='2026-12';
+load();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
